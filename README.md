@@ -36,7 +36,7 @@ Led a 6-engineer team and reached 72 .edu users in 3 weeks.
 - **Calls connect behind strict NATs and firewalls.** WebRTC signaling runs over STOMP/WebSockets, with TURN relay fallback over TCP 443 and automatic ICE restarts
 - **Stateless instances.** Session and match data sit in Redis instead of server memory, so any Cloud Run instance can serve any user
 
-### 🧭 Paradise: haptic guidance for DeafBlind riders
+### 🧭 [Paradise](https://github.com/Akhileshreddym/Paradise): haptic guidance for DeafBlind riders
 `WebRTC` `WebGPU` `YOLO` `Depth Anything` `CLIP` `Gemini`
 
 🏆 **3rd Place Overall, ShellHacks 2026.** Guides DeafBlind users to a Waymo and onto its door handle with no audio or screen.
