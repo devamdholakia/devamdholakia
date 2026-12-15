@@ -1,51 +1,68 @@
 # Devam Dholakia
 
-CS student at the **University of Central Florida** (B.S. '28). I like backend systems: queues, delivery guarantees, and the parts of a service that only matter when something is already going wrong.
+CS student at the **University of Central Florida** (B.S. May 2028, 3.93 GPA). I like backend and real-time systems: typed APIs, stateless services, and connections that hold up on bad networks.
 
-- 🛠️ Prev. Software Engineering Intern at **USAA** (Summer 2026), working on Spring Boot, GraphQL, and an internal CRM platform
-- 🔬 Research Assistant at UCF's **ISUE Lab**, on language-conditioned 3D scene generation
-- 🎓 Secretary of **AI@UCF**
-- 📫 [LinkedIn](https://linkedin.com/in/devam-dholakia) · devd4312@gmail.com
+- 🛠️ Previously a Software Engineering Intern at **USAA** (Summer 2026), working on member search in Conversant, the CRM reps use to serve 14M+ members
+- 🔬 Research Assistant on UCF's **Hardening Build Systems** project, studying CI/CD supply-chain attacks
+- 🎓 Secretary of **AI@UCF** (450+ members)
+- 📫 [devamd.dev](https://devamd.dev) · [LinkedIn](https://linkedin.com/in/devam-dholakia) · [devd4312@gmail.com](mailto:devd4312@gmail.com)
+
+---
+
+## Experience
+
+### Software Engineering Intern, USAA
+`Spring Boot` `GraphQL` `React` `Redux`
+
+- Built product-based member search, cutting lookups from 4+ screens to one view with linked accounts aggregated in Spring Boot
+- Replaced 6 hand-parsed legacy REST integrations with one typed GraphQL API, behind a feature flag with a one-switch fallback
+- Designed the data model and API contract, then shipped to production in 3 independently reversible releases
+
+### Research Assistant, Hardening Build Systems Project, UCF
+`GitHub Actions` `Jenkins` `Maven`
+
+- Built a taxonomy of CI/CD supply-chain attacks (secret exfiltration, binary backdoors, pipeline hijacking) from 100+ ACM papers to set screening criteria for a systematic review
 
 ---
 
 ## Selected projects
 
-### 🔁 [Webhookd](https://github.com/devamdholakia/Webhook): at-least-once webhook delivery
-`Java 21` `Spring Boot 3` `SQS` `DynamoDB` `Docker`
+### 🎥 [uKnight](https://github.com/uKnight-Co/uKnight): anonymous video chat for students
+`Spring Boot` `WebRTC` `Next.js` `PostgreSQL` `Redis` `Firebase` `GCP Cloud Run` `Docker`
 
-Accepts events over HTTP, fans them out to subscriber endpoints, retries with full-jitter exponential backoff, and dead-letters after a bounded number of attempts.
+Led a 6-engineer team and reached 72 .edu users in 3 weeks.
 
-The interesting parts are the failure paths:
-- **Attempts counted in DynamoDB, not by SQS.** A circuit breaker that parks a message still increments `ApproximateReceiveCount`, so letting SQS own the retry budget means healthy events die without a single HTTP call being made.
-- **State written before the enqueue**, with a sweeper over a sparse GSI to re-enqueue orphans. That's what makes the at-least-once claim honest rather than aspirational.
-- **Per-subscription circuit breaker**, so one dead endpoint can't occupy the worker pool while healthy subscribers queue behind it.
+- **No double matches.** The matchmaking queue lives in Redis and is driven by atomic Lua scripts
+- **Calls connect behind strict NATs and firewalls.** WebRTC signaling runs over STOMP/WebSockets, with TURN relay fallback over TCP 443 and automatic ICE restarts
+- **Stateless instances.** Session and match data sit in Redis instead of server memory, so any Cloud Run instance can serve any user
 
-Load-tested to 200 events/sec against a failure-injection receiver, with zero data loss across simulated 10-minute subscriber outages. Cost modeled at ~$7.10 per million deliveries from on-demand pricing, which turns out to be DynamoDB-write-bound rather than compute-bound.
+### 🧭 Paradise: haptic guidance for DeafBlind riders
+`WebRTC` `WebGPU` `YOLO` `Depth Anything` `CLIP` `Gemini`
+
+🏆 **3rd Place Overall, ShellHacks 2026.** Guides DeafBlind users to a Waymo and onto its door handle with no audio or screen.
+
+- **50ms haptic loop.** Fuses 5 computer vision models across a phone and laptop into vibrations on two Joy-Cons
+- **Catches what YOLO can't name.** YOLOv10s runs on the phone via WebGPU while a Mac runs Depth Anything V2 on the WebRTC stream to find walls and poles, alerting only on 3 of 5 consecutive hits
+- **Finds the right car.** A CLIP-based classifier trained on 779 vehicle crops picks out the target Waymo at ~90% recall, with 4 false positives in 654 negatives
 
 ### 🏎️ [Apex](https://github.com/Akhileshreddym/Apex): F1 pit-wall simulator
-`Next.js` `FastAPI` `XGBoost` `NumPy` `WebSockets`
+`Next.js` `FastAPI` `WebSocket` `XGBoost` `NumPy`
 
-Live race-strategy tool. A two-stage Ridge + XGBoost pipeline predicts remaining-race lap times to **0.91s MAE** at mid-race, a 41% error cut over a mean-of-observed-laps baseline. A vectorized Monte Carlo engine runs 10,000 race simulations at 14ms p95 and streams strategy updates to the client at ~120/sec.
+- **0.91s lap-time MAE at mid-race**, 41% below a naive baseline, from a two-stage Ridge + XGBoost model using only laps run so far
+- **10,000 Monte Carlo race simulations in 14ms (p95)** per strategy update, streamed to a live dashboard over WebSockets
+- **14 features from 10,244 laps** across 11 Grands Prix and 22 drivers
 
-Worth noting how that number was arrived at. The first version scored 0.35s MAE with an R² of 0.996, which was too good. Tracing it back, a base-pace feature was computed from per-race median lap times inside the training fold, and shuffled K-fold splits put laps from the same race on both sides. The honest number, re-evaluated with forward-chaining splits that train only on laps already observed in the current race, is 0.91s.
-
-### 🎥 [uKnight](https://github.com/uKnight-Co/uKnight): anonymous video chat for verified students
-`Spring Boot` `WebRTC` `Redis` `GCP Cloud Run` `Docker`
-
-Led a 6-engineer team; reached 72 verified .edu users in 3 weeks. Redis-backed matchmaking queue keeps pairing state out of the app tier so the signaling service scales without sticky sessions. STUN/TURN fallback relays through TURN when symmetric NAT blocks a direct peer path, which is what makes calls connect on locked-down campus networks.
-
-### 📦 SAP Archive Decoder: 🏆 1st place, KnightHacks 2025
-`Python` `concurrent.futures` `gzip` `lz4` `zstandard`
-
-Auritas Challenge winner. Decoded 5/5 binary SAP archives to CSV/JSON at ≥95% field accuracy in 36 hours, with schema-driven parsers for 7 field types including PACKED/BCD, and error-tolerant parsing that skips corrupt records instead of dying on them.
+The first version scored 0.35s MAE, which was too good. A base-pace feature was leaking circuit data into the model, so I removed it and re-evaluated using only laps already run in the current race. The honest number is 0.91s.
 
 ---
 
 ## Stack
 
-**Languages** Java · Python · C · JavaScript · SQL
-**Backend** Spring Boot · FastAPI · GraphQL · Node.js
-**Data** PostgreSQL · DynamoDB · Redis · Cassandra
-**Infra** AWS (SQS, DynamoDB, ECS) · GCP Cloud Run · Docker · GitHub Actions
-**ML** XGBoost · scikit-learn · PyTorch (QLoRA/PEFT) · NumPy · pandas
+**Languages:** Java · Python · C · JavaScript · TypeScript · SQL  
+**Frameworks:** Spring Boot · React · Next.js · Redux · Node.js (Express) · FastAPI · GraphQL · WebRTC · WebSockets  
+**ML & Data:** XGBoost · NumPy · pandas  
+**Databases & Infra:** PostgreSQL · Redis · Docker · GCP Cloud Run · AWS  
+**Tools & Testing:** Git/GitHub · GitHub Actions · JUnit
+
+**Cert:** AWS Certified Cloud Practitioner (CLF-C02)  
+**Awards:** 3rd Place Overall, ShellHacks 2026 · 1st Place, KnightHacks 2025 (Auritas Challenge)
